@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KASIRO — Software Kasir Berlangganan untuk Toko Modern</title>
+<meta name="description" content="KASIRO adalah software kasir berlangganan yang bikin transaksi, stok, dan laporan toko kamu beres dalam satu aplikasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF2E7E;
+    --red:#FF3B30;
+    --ink:#1E0F1C;
+    --ink-soft:#5B4A57;
+    --cream:#FFF7F3;
+    --pink-soft:#FFE3EC;
+    --paper:#FFFDF9;
+    --line:#F0D9E0;
+    --gradient: linear-gradient(120deg,var(--pink),var(--red));
+    --radius: 18px;
+    --shadow: 0 20px 45px -20px rgba(30,15,28,0.25);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,h4{
+    font-family:'Sora',sans-serif;
+    color:var(--ink);
+    line-height:1.15;
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;max-width:100%;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+
+  .container{
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--red);
+    background:var(--pink-soft);
+    padding:7px 14px;
+    border-radius:100px;
+  }
+
+  .section-head{
+    max-width:620px;
+    margin:0 auto 52px;
+    text-align:center;
+  }
+  .section-head h2{
+    font-size:clamp(28px,4vw,40px);
+    margin:14px 0 12px;
+  }
+  .section-head p{
+    color:var(--ink-soft);
+    font-size:16.5px;
+  }
+
+  /* Focus visibility */
+  a:focus-visible, button:focus-visible{
+    outline:3px solid var(--red);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(255,247,243,0.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:20px;
+    letter-spacing:-0.02em;
+  }
+  .logo-mark{
+    width:32px;height:32px;border-radius:9px;
+    background:var(--gradient);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:16px;font-weight:800;
+    flex-shrink:0;
+  }
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:32px;
+  }
+  .nav-links a{
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    transition:color .15s;
+  }
+  .nav-links a:hover{color:var(--red);}
+  .nav-cta{
+    background:var(--gradient);
+    color:#fff;
+    font-weight:700;
+    font-size:14.5px;
+    padding:10px 20px;
+    border-radius:100px;
+    box-shadow:0 8px 18px -6px rgba(255,59,48,0.45);
+    transition:transform .15s, box-shadow .15s;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px -6px rgba(255,59,48,0.55);}
+
+  .nav-toggle{
+    display:none;
+    width:38px;height:38px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    align-items:center;justify-content:center;
+  }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{
+    content:"";
+    display:block;
+    width:18px;height:2px;
+    background:var(--ink);
+    position:relative;
+    transition:.2s;
+  }
+  .nav-toggle span::before{position:absolute;top:-6px;}
+  .nav-toggle span::after{position:absolute;top:6px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:72px 0 90px;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:56px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(36px,5.2vw,58px);
+    margin:18px 0 20px;
+    letter-spacing:-0.02em;
+  }
+  .hero h1 .accent{
+    background:var(--gradient);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p.lead{
+    font-size:18px;
+    color:var(--ink-soft);
+    max-width:480px;
+    margin-bottom:32px;
+  }
+  .hero-ctas{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:36px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:15px 26px;
+    border-radius:100px;
+    font-weight:700;
+    font-size:15.5px;
+    transition:transform .15s, box-shadow .15s, background .15s;
+  }
+  .btn-primary{
+    background:var(--gradient);
+    color:#fff;
+    box-shadow:0 12px 24px -8px rgba(255,59,48,0.5);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 28px -8px rgba(255,59,48,0.6);}
+  .btn-secondary{
+    background:var(--paper);
+    color:var(--ink);
+    border:1.5px solid var(--line);
+  }
+  .btn-secondary:hover{border-color:var(--red);color:var(--red);}
+
+  .trust{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .stars{color:var(--red);font-size:15px;letter-spacing:2px;}
+  .trust strong{color:var(--ink);}
+
+  /* Receipt mock */
+  .receipt-wrap{
+    position:relative;
+    display:flex;
+    justify-content:center;
+  }
+  .receipt{
+    width:100%;
+    max-width:340px;
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    transform:rotate(2.5deg);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .receipt-bar{
+    background:var(--gradient);
+    padding:16px 22px;
+    color:#fff;
+  }
+  .receipt-bar .rb-logo{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:16px;
+    letter-spacing:0.02em;
+  }
+  .receipt-bar .rb-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    opacity:0.85;
+    margin-top:2px;
+  }
+  .receipt-body{
+    padding:22px 22px 8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink);
+  }
+  .receipt-row{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .receipt-row span:first-child{color:var(--ink-soft);}
+  .receipt-total{
+    display:flex;
+    justify-content:space-between;
+    padding:14px 0 4px;
+    font-weight:600;
+    font-size:14px;
+  }
+  .receipt-total span:last-child{color:var(--red);}
+  .receipt-zigzag{
+    height:14px;
+    background:
+      linear-gradient(-45deg, var(--cream) 8px, transparent 0),
+      linear-gradient(45deg, var(--cream) 8px, transparent 0);
+    background-size:16px 16px;
+    background-position:left bottom;
+    background-repeat:repeat-x;
+  }
+  .floating-badge{
+    position:absolute;
+    background:var(--paper);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    border-radius:14px;
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    font-weight:700;
+  }
+  .floating-badge.b1{ top:-6px; right:-6px; transform:rotate(-4deg);}
+  .floating-badge .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:#2ECC71;
+    box-shadow:0 0 0 4px rgba(46,204,113,0.18);
+  }
+
+  /* ---------- FITUR ---------- */
+  .fitur{padding:100px 0;}
+  .fitur-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .fitur-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:34px 28px;
+    transition:transform .18s, box-shadow .18s;
+  }
+  .fitur-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow);
+  }
+  .fitur-icon{
+    width:52px;height:52px;
+    border-radius:14px;
+    background:var(--gradient);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:20px;
+  }
+  .fitur-icon svg{width:26px;height:26px;stroke:#fff;}
+  .fitur-card h3{font-size:20px;margin-bottom:10px;}
+  .fitur-card p{color:var(--ink-soft);font-size:15px;}
+
+  /* ---------- TESTIMONI ---------- */
+  .testimoni{
+    padding:100px 0;
+    background:var(--pink-soft);
+  }
+  .testi-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .testi-card{
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow:var(--shadow);
+  }
+  .testi-stars{color:var(--red);letter-spacing:3px;font-size:14px;margin-bottom:14px;}
+  .testi-quote{font-size:15px;color:var(--ink);margin-bottom:20px;}
+  .testi-person{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .testi-avatar{
+    width:42px;height:42px;
+    border-radius:50%;
+    background:var(--gradient);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    font-family:'Sora',sans-serif;
+    font-size:15px;
+    flex-shrink:0;
+  }
+  .testi-name{font-weight:700;font-size:14px;}
+  .testi-toko{font-size:12.5px;color:var(--ink-soft);}
+
+  /* ---------- HARGA ---------- */
+  .harga{padding:100px 0;}
+  .harga-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    align-items:start;
+  }
+  .plan{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px 16px 0 0;
+    box-shadow:var(--shadow);
+    position:relative;
+    padding-bottom:6px;
+  }
+  .plan.popular{
+    border:2px solid var(--red);
+    transform:translateY(-12px);
+  }
+  .plan-badge{
+    position:absolute;
+    top:-13px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--gradient);
+    color:#fff;
+    font-size:11.5px;
+    font-weight:700;
+    padding:5px 14px;
+    border-radius:100px;
+    letter-spacing:0.03em;
+  }
+  .plan-head{padding:32px 26px 20px;text-align:center;}
+  .plan-name{font-family:'Sora',sans-serif;font-weight:700;font-size:18px;margin-bottom:14px;}
+  .plan-price{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:32px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .plan-price span{
+    font-size:14px;
+    font-weight:500;
+    color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+  }
+  .plan-desc{font-size:13.5px;color:var(--ink-soft);margin-top:6px;}
+  .plan-feats{
+    padding:6px 26px 26px;
+    font-size:14px;
+  }
+  .plan-feats li{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:9px 0;
+    color:var(--ink);
+  }
+  .plan-feats li svg{width:16px;height:16px;stroke:var(--red);flex-shrink:0;margin-top:3px;}
+  .plan-cta{
+    display:block;
+    text-align:center;
+    margin:0 26px 26px;
+    padding:13px;
+    border-radius:100px;
+    font-weight:700;
+    font-size:14.5px;
+    background:var(--ink);
+    color:#fff;
+    transition:opacity .15s, transform .15s;
+  }
+  .plan.popular .plan-cta{background:var(--gradient);}
+  .plan-cta:hover{transform:translateY(-2px);opacity:0.92;}
+  .plan-zigzag{
+    height:14px;
+    background:
+      linear-gradient(-45deg, var(--cream) 8px, transparent 0),
+      linear-gradient(45deg, var(--cream) 8px, transparent 0);
+    background-size:16px 16px;
+    background-position:left bottom;
+    background-repeat:repeat-x;
+  }
+  .harga-note{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13.5px;
+    margin-top:36px;
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:100px 0;}
+  .faq-list{max-width:720px;margin:0 auto;}
+  .faq-item{
+    border-bottom:1px solid var(--line);
+  }
+  .faq-q{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    padding:22px 4px;
+    text-align:left;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .faq-q .plus{
+    flex-shrink:0;
+    width:26px;height:26px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    transition:transform .2s, border-color .2s;
+  }
+  .faq-q .plus::before, .faq-q .plus::after{
+    content:"";
+    position:absolute;
+    background:var(--red);
+  }
+  .faq-q .plus::before{width:10px;height:2px;}
+  .faq-q .plus::after{width:2px;height:10px;}
+  .faq-item.open .faq-q .plus{transform:rotate(180deg);border-color:var(--red);}
+  .faq-item.open .faq-q .plus::after{opacity:0;}
+  .faq-a{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .faq-a p{
+    padding:0 4px 22px;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:640px;
+  }
+
+  /* ---------- CTA STRIP ---------- */
+  .cta-strip{
+    background:var(--gradient);
+    padding:60px 0;
+    text-align:center;
+    color:#fff;
+  }
+  .cta-strip h2{color:#fff;font-size:clamp(24px,3.4vw,32px);margin-bottom:12px;}
+  .cta-strip p{opacity:0.92;margin-bottom:28px;font-size:15.5px;}
+  .cta-strip .btn-secondary{
+    background:#fff;
+    color:var(--red);
+    border:none;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);
+    color:#EADFE6;
+    padding:64px 0 28px;
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr 1.1fr;
+    gap:32px;
+    padding-bottom:40px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .footer-brand .logo{color:#fff;margin-bottom:14px;}
+  .footer-brand p{color:#B8A6B2;font-size:14px;max-width:280px;}
+  footer h4{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:#B8A6B2;
+    margin-bottom:16px;
+    font-family:'Sora',sans-serif;
+  }
+  footer ul li{margin-bottom:11px;}
+  footer ul li a{
+    font-size:14.5px;
+    color:#EADFE6;
+    transition:color .15s;
+  }
+  footer ul li a:hover{color:var(--pink);}
+  .footer-bottom{
+    padding-top:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    color:#8C7A87;
+    font-size:13px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .receipt-wrap{order:-1;margin-bottom:12px;}
+    .receipt{max-width:280px;}
+    .fitur-grid, .testi-grid, .harga-grid{grid-template-columns:1fr;}
+    .plan.popular{transform:none;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+
+  @media (max-width:720px){
+    .nav-links{
+      position:fixed;
+      top:64px;left:0;right:0;
+      background:var(--paper);
+      flex-direction:column;
+      align-items:flex-start;
+      padding:20px 24px 26px;
+      gap:18px;
+      border-bottom:1px solid var(--line);
+      transform:translateY(-130%);
+      opacity:0;
+      transition:transform .2s, opacity .2s;
+    }
+    .nav-links.open{transform:translateY(0);opacity:1;}
+    .nav-toggle{display:flex;}
+    .nav-cta{margin-top:4px;}
+    .footer-grid{grid-template-columns:1fr;gap:28px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo">
+      <span class="logo-mark">K</span>
+      KASIRO
+    </a>
+    <nav id="navLinks" class="nav-links">
+      <a href="#fitur">Fitur</a>
+      <a href="#testimoni">Testimoni</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">FAQ</a>
+      <a href="#harga" class="nav-cta">Coba Gratis</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Software Kasir Berlangganan #1 untuk Toko</span>
+        <h1>Urus kasir toko,<br>bukan <span class="accent">ribetnya</span>.</h1>
+        <p class="lead">KASIRO menyatukan transaksi, stok, dan laporan toko dalam satu aplikasi berlangganan. Tinggal login, langsung jualan — dari toko kelontong sampai jaringan retail.</p>
+        <div class="hero-ctas">
+          <a href="#harga" class="btn btn-primary">Mulai Gratis 14 Hari</a>
+          <a href="#fitur" class="btn btn-secondary">Lihat Fitur</a>
+        </div>
+        <div class="trust">
+          <span class="stars">★★★★★</span>
+          <span><strong>4.9/5</strong> dari 8.500+ toko yang sudah berlangganan</span>
+        </div>
+      </div>
+
+      <div class="receipt-wrap">
+        <div class="receipt">
+          <div class="receipt-bar">
+            <div class="rb-logo">KASIRO POS</div>
+            <div class="rb-sub">Toko Sumber Rejeki — Struk Transaksi</div>
+          </div>
+          <div class="receipt-body">
+            <div class="receipt-row"><span>Kopi Sachet 10s</span><span>Rp 18.000</span></div>
+            <div class="receipt-row"><span>Minyak Goreng 1L</span><span>Rp 21.500</span></div>
+            <div class="receipt-row"><span>Sabun Cuci Piring</span><span>Rp 9.000</span></div>
+            <div class="receipt-total"><span>TOTAL</span><span>Rp 48.500</span></div>
+          </div>
+          <div class="receipt-zigzag"></div>
+        </div>
+        <div class="floating-badge b1"><span class="dot"></span> Stok tersinkron</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR -->
+  <section class="fitur" id="fitur">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Fitur Unggulan</span>
+        <h2>Kenapa ribuan toko pilih KASIRO</h2>
+        <p>Tiga alasan utama pemilik toko betah pakai KASIRO setiap hari buka.</p>
+      </div>
+      <div class="fitur-grid">
+        <div class="fitur-card">
+          <div class="fitur-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <h3>Transaksi kilat</h3>
+          <p>Scan barcode, cetak struk, transaksi kelar dalam hitungan detik. Antrean pembeli nggak lagi mengular di depan kasir.</p>
+        </div>
+        <div class="fitur-card">
+          <div class="fitur-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <h3>Laporan real-time</h3>
+          <p>Pantau omzet, stok menipis, dan produk terlaris langsung dari HP — kapan saja, tanpa harus datang ke toko.</p>
+        </div>
+        <div class="fitur-card">
+          <div class="fitur-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+          </div>
+          <h3>Multi-cabang, satu akun</h3>
+          <p>Kelola beberapa cabang sekaligus dari satu dashboard. Data tersimpan aman di cloud, nggak takut hilang atau ketiban laptop rusak.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONI -->
+  <section class="testimoni" id="testimoni">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Testimoni</span>
+        <h2>Kata mereka yang sudah coba</h2>
+        <p>Cerita langsung dari pemilik toko yang sudah pindah ke KASIRO.</p>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Sejak pakai KASIRO, tutup toko jam 9 malam nggak perlu hitung uang manual lagi. Laporannya udah otomatis rapi tiap hari."</p>
+          <div class="testi-person">
+            <div class="testi-avatar">R</div>
+            <div>
+              <div class="testi-name">Bu Ratna</div>
+              <div class="testi-toko">Toko Sembako Berkah Jaya</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Stok baju ratusan varian jadi gampang dicek. Nggak ada lagi kejadian barang laku padahal stoknya sebenarnya kosong."</p>
+          <div class="testi-person">
+            <div class="testi-avatar">D</div>
+            <div>
+              <div class="testi-name">Pak Dedi</div>
+              <div class="testi-toko">Distro Anak Muda</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Pelanggan makin cepat dilayani karena kasir baru cuma butuh sekitar 10 menit belajar pakai KASIRO."</p>
+          <div class="testi-person">
+            <div class="testi-avatar">S</div>
+            <div>
+              <div class="testi-name">Mbak Siti</div>
+              <div class="testi-toko">Kedai Kopi Seduh</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARGA -->
+  <section class="harga" id="harga">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Harga</span>
+        <h2>Pilih paket sesuai kebutuhan toko</h2>
+        <p>Semua paket sudah termasuk update aplikasi & keamanan data. Bisa upgrade atau downgrade kapan saja.</p>
+      </div>
+      <div class="harga-grid">
+
+        <div class="plan">
+          <div class="plan-head">
+            <div class="plan-name">Paket Rintisan</div>
+            <div class="plan-price">Rp99rb<span>/bulan</span></div>
+            <div class="plan-desc">Untuk toko baru dengan 1 kasir</div>
+          </div>
+          <ul class="plan-feats">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>1 perangkat kasir</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Laporan harian</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Manajemen stok dasar</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Support via chat</li>
+          </ul>
+          <a class="plan-cta" href="https://wa.me/6281234567890?text=Halo%20KASIRO%2C%20saya%20mau%20mulai%20coba%20gratis%20Paket%20Rintisan" target="_blank" rel="noopener">Pilih Paket Rintisan</a>
+          <div class="plan-zigzag"></div>
+        </div>
+
+        <div class="plan popular">
+          <span class="plan-badge">Paling Populer</span>
+          <div class="plan-head">
+            <div class="plan-name">Paket Berkembang</div>
+            <div class="plan-price">Rp249rb<span>/bulan</span></div>
+            <div class="plan-desc">Untuk toko dengan 1–3 cabang</div>
+          </div>
+          <ul class="plan-feats">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>3 perangkat kasir</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Sinkronisasi multi-cabang</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Laporan lengkap + export</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Support prioritas</li>
+          </ul>
+          <a class="plan-cta" href="https://wa.me/6281234567890?text=Halo%20KASIRO%2C%20saya%20mau%20mulai%20coba%20gratis%20Paket%20Berkembang" target="_blank" rel="noopener">Pilih Paket Berkembang</a>
+          <div class="plan-zigzag"></div>
+        </div>
+
+        <div class="plan">
+          <div class="plan-head">
+            <div class="plan-name">Paket Jaringan Toko</div>
+            <div class="plan-price">Rp599rb<span>/bulan</span></div>
+            <div class="plan-desc">Untuk bisnis retail yang berkembang</div>
+          </div>
+          <ul class="plan-feats">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Perangkat kasir tanpa batas</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Manajemen karyawan & shift</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Integrasi printer & scanner</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>Onboarding khusus tim</li>
+          </ul>
+          <a class="plan-cta" href="https://wa.me/6281234567890?text=Halo%20KASIRO%2C%20saya%20mau%20mulai%20coba%20gratis%20Paket%20Jaringan%20Toko" target="_blank" rel="noopener">Pilih Paket Jaringan Toko</a>
+          <div class="plan-zigzag"></div>
+        </div>
+
+      </div>
+      <p class="harga-note">Semua paket termasuk coba gratis 14 hari, tanpa kartu kredit. Klik "Pilih Paket" untuk chat langsung dengan tim KASIRO.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Pertanyaan yang sering ditanyakan</h2>
+      </div>
+      <div class="faq-list" id="faqList">
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Apakah saya perlu beli hardware khusus?
+            <span class="plus"></span>
+          </button>
+          <div class="faq-a">
+            <p>Tidak. KASIRO bisa langsung dipakai di HP Android, tablet, atau laptop yang sudah kamu punya. Printer struk dan scanner barcode sifatnya opsional untuk kenyamanan tambahan.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Bagaimana kalau internet toko mati?
+            <span class="plus"></span>
+          </button>
+          <div class="faq-a">
+            <p>KASIRO punya mode offline yang tetap mencatat transaksi seperti biasa. Begitu internet menyala lagi, semua data otomatis tersinkron ke cloud.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Apakah bisa pindah paket kapan saja?
+            <span class="plus"></span>
+          </button>
+          <div class="faq-a">
+            <p>Bisa. Kamu bisa upgrade atau downgrade paket langganan kapan saja lewat dashboard, tanpa biaya tambahan atau kontrak jangka panjang.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Apakah ada masa coba gratis?
+            <span class="plus"></span>
+          </button>
+          <div class="faq-a">
+            <p>Ada. Setiap paket bisa dicoba gratis selama 14 hari penuh, tanpa perlu memasukkan kartu kredit.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Bagaimana kalau saya kesulitan pakai aplikasinya?
+            <span class="plus"></span>
+          </button>
+          <div class="faq-a">
+            <p>Tim support KASIRO siap membantu lewat chat setiap hari, dan tersedia video panduan singkat untuk tiap fitur di dalam aplikasi.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA STRIP -->
+  <section class="cta-strip">
+    <div class="container">
+      <h2>Siap bikin kasir toko lebih ringkas?</h2>
+      <p>Coba KASIRO gratis 14 hari, tanpa kartu kredit, dan tanpa ribet.</p>
+      <a href="https://wa.me/6281234567890?text=Halo%20KASIRO%2C%20saya%20mau%20mulai%20coba%20gratis" target="_blank" rel="noopener" class="btn btn-secondary">Mulai Gratis Sekarang</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="logo">
+          <span class="logo-mark">K</span>
+          KASIRO
+        </a>
+        <p>Software kasir langganan untuk toko yang mau naik kelas, dari kelontong sampai jaringan retail.</p>
+      </div>
+      <div>
+        <h4>Produk</h4>
+        <ul>
+          <li><a href="#fitur">Fitur</a></li>
+          <li><a href="#harga">Harga</a></li>
+          <li><a href="#testimoni">Testimoni</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Bantuan</h4>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">Hubungi Kami</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <ul>
+          <li><a href="mailto:halo@kasiro.id">halo@kasiro.id</a></li>
+          <li><a href="https://wa.me/6281234567890" target="_blank" rel="noopener">+62 812-3456-7890</a></li>
+          <li>Jakarta, Indonesia</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 KASIRO. Semua hak cipta dilindungi.</span>
+      <span>Dibuat untuk toko yang mau naik kelas.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(openItem => {
+        if(openItem !== item){
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-q').setAttribute('aria-expanded','false');
+          openItem.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      if(isOpen){
+        item.classList.remove('open');
+        q.setAttribute('aria-expanded','false');
+        a.style.maxHeight = null;
+      } else {
+        item.classList.add('open');
+        q.setAttribute('aria-expanded','true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
